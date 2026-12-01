@@ -27,9 +27,9 @@ int main() {
         exit(1);
     }
 
-    char* message = "Hello World!";
+    const char* message = "Hello World!";
     int bytes_written = 0;
-    char* offset = message;
+    const char* offset = message;
     int bytes_to_write = strlen(message) + 1;
     do {
         bytes_written = write(socket_fd, offset, bytes_to_write);
