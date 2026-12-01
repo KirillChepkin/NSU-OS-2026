@@ -1,0 +1,82 @@
+#include <sys/socket.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+
+#define SOCK_PATH "server.sock"
+
+char* to_uppercase(char *array, int length) {
+    for (int i = 0; i < length; i++) {
+        array[i] = (char)toupper((unsigned char)array[i]);
+    }
+    return array;
+}
+
+int main() {
+    int server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (server_fd == -1) {
+        perror("Socket creation failed");
+        exit(1);
+    }
+
+    struct sockaddr_un addr = {0};
+    addr.sun_family = AF_UNIX;
+    strncpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path) - 1);
+
+    int ret = unlink(SOCK_PATH);
+    if (ret == -1) {
+        perror("Unlink failed");
+        close(server_fd);
+        exit(1);
+    }
+
+    ret = bind(server_fd, (struct sockaddr *)&addr, sizeof(addr));
+    if (ret == -1) {
+        perror("Binding failed");
+        close(server_fd);
+        exit(1);
+    }
+
+
+
+    ret = listen(server_fd, 1);
+    if (ret == -1) {
+        perror("Listen failed");
+        close(server_fd);
+        exit(1);
+    }
+
+
+
+    int client_fd = accept(server_fd, NULL, NULL);
+    if (client_fd == -1) {
+        perror("Accept failed");
+        close(server_fd);
+        exit(1);
+    }
+    char buffer[100] = {};
+    ssize_t bytes_obtained = 0;
+    do {
+        bytes_obtained = read(client_fd, buffer, sizeof(buffer));
+        fwrite(to_uppercase(buffer, sizeof(buffer)), 1, bytes_obtained, stdout);
+        if (bytes_obtained == -1) {
+            perror("Read failed");
+            close(server_fd);
+            exit(1);
+        }
+    } while (bytes_obtained == 0);
+    
+
+
+    close(server_fd);
+    ret = unlink(SOCK_PATH);
+    if (ret == -1) {
+        perror("Unlink failed");
+        close(server_fd);
+        exit(1);
+    }
+    exit(0);
+}
