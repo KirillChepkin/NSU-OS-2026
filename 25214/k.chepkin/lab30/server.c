@@ -67,9 +67,16 @@ int main() {
         if (bytes_obtained == -1) {
             perror("Read failed");
             close(server_fd);
+            close(client_fd);
             exit(1);
         }
-        fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
+        ret = fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
+        if (ret == -1) {
+            perror("Fwrite failed");
+            close(server_fd);
+            close(client_fd);
+            exit(1);
+        }
     } while (bytes_obtained != 0);
     
 
@@ -79,7 +86,6 @@ int main() {
     ret = unlink(SOCK_PATH);
     if (ret == -1) {
         perror("Unlink 2 failed");
-        close(server_fd);
         exit(1);
     }
     exit(0);
