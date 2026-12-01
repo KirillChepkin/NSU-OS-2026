@@ -28,18 +28,18 @@ int main() {
     }
 
     const char* message = "Hello World!";
-    int bytes_written = 0;
+    ssize_t bytes_written = 0;
     const char* offset = message;
-    int bytes_to_write = strlen(message) + 1;
+    size_t bytes_to_write = strlen(message);
     do {
         bytes_written = write(socket_fd, offset, bytes_to_write);
-        bytes_to_write -= bytes_written;
-        offset += bytes_written;
         if (bytes_written == -1) {
             perror("Write failed");
             close(socket_fd);
             exit(1);
         }
+        bytes_to_write -= bytes_written;
+        offset += bytes_written;
     } while (bytes_written != 0 && bytes_to_write > 0);
 
     close(socket_fd);
