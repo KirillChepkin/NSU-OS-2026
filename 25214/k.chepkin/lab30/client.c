@@ -33,12 +33,14 @@ int main() {
     int bytes_to_write = strlen(message) + 1;
     do {
         bytes_written = write(socket_fd, offset, bytes_to_write);
+        bytes_to_write -= bytes_written;
+        offset += bytes_written;
         if (bytes_written == -1) {
-            perror("Read failed");
+            perror("Write failed");
             close(socket_fd);
             exit(1);
         }
-    } while (bytes_written == 0);
+    } while (bytes_written != 0 && bytes_to_write > 0);
 
     close(socket_fd);
     exit(0);

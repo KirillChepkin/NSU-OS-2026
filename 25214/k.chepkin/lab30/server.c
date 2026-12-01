@@ -60,21 +60,22 @@ int main() {
         close(server_fd);
         exit(1);
     }
-    char buffer[100] = {};
+    char buffer[100] = {0};
     ssize_t bytes_obtained = 0;
     do {
         bytes_obtained = read(client_fd, buffer, sizeof(buffer));
-        fwrite(to_uppercase(buffer, sizeof(buffer)), 1, bytes_obtained, stdout);
         if (bytes_obtained == -1) {
             perror("Read failed");
             close(server_fd);
             exit(1);
         }
-    } while (bytes_obtained == 0);
+        fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
+    } while (bytes_obtained != 0);
     
 
 
     close(server_fd);
+    close(client_fd);
     ret = unlink(SOCK_PATH);
     if (ret == -1) {
         perror("Unlink 2 failed");
