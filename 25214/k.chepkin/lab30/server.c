@@ -6,6 +6,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <errno.h>
 
 #define SOCK_PATH "server.sock"
 
@@ -29,12 +30,12 @@ int main() {
 
     int ret = 0;
 
-    // ret = unlink(SOCK_PATH);
-    // if (ret == -1) {
-    //     perror("Unlink 1 failed");
-    //     close(server_fd);
-    //     exit(1);
-    // }
+    ret = unlink(SOCK_PATH);
+    if (ret == -1 && errno != ENOENT) {
+        perror("Unlink 1 failed");
+        close(server_fd);
+        exit(1);
+    }
 
     ret = bind(server_fd, (struct sockaddr *)&addr, sizeof(addr));
     if (ret == -1) {
@@ -70,8 +71,8 @@ int main() {
             close(client_fd);
             exit(1);
         }
-        ret = fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
-        if (ret == -1) {
+        size_t printed = fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
+        if (printed == 0) {
             perror("Fwrite failed");
             close(server_fd);
             close(client_fd);
