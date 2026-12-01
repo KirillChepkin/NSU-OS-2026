@@ -22,7 +22,7 @@ int main() {
 
     int ret = connect(socket_fd, (struct sockaddr *)&addr, sizeof(addr));
     if (ret == -1) {
-        perror("Connecting failed");
+        perror("Connection failed");
         close(socket_fd);
         exit(1);
     }

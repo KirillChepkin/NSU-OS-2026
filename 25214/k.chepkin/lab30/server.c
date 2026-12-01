@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
+#include <ctype.h>
 
 #define SOCK_PATH "server.sock"
 
@@ -26,12 +27,14 @@ int main() {
     addr.sun_family = AF_UNIX;
     strncpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path) - 1);
 
-    int ret = unlink(SOCK_PATH);
-    if (ret == -1) {
-        perror("Unlink failed");
-        close(server_fd);
-        exit(1);
-    }
+    int ret = 0;
+
+    // ret = unlink(SOCK_PATH);
+    // if (ret == -1) {
+    //     perror("Unlink 1 failed");
+    //     close(server_fd);
+    //     exit(1);
+    // }
 
     ret = bind(server_fd, (struct sockaddr *)&addr, sizeof(addr));
     if (ret == -1) {
@@ -74,7 +77,7 @@ int main() {
     close(server_fd);
     ret = unlink(SOCK_PATH);
     if (ret == -1) {
-        perror("Unlink failed");
+        perror("Unlink 2 failed");
         close(server_fd);
         exit(1);
     }
