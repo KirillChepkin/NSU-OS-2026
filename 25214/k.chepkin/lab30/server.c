@@ -10,9 +10,9 @@
 
 #define SOCK_PATH "server.sock"
 
-char* to_uppercase(char *array, int length) {
+char* to_uppercase(unsigned char *array, int length) {
     for (int i = 0; i < length; i++) {
-        array[i] = (char)toupper((unsigned char)array[i]);
+        array[i] = toupper((unsigned char)array[i]);
     }
     return array;
 }
@@ -61,7 +61,7 @@ int main() {
         close(server_fd);
         exit(1);
     }
-    char buffer[100] = {0};
+    unsigned char buffer[100] = {0};
     ssize_t bytes_obtained = 0;
     while (1) {
         bytes_obtained = read(client_fd, buffer, sizeof(buffer));
