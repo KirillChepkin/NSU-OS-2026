@@ -10,9 +10,9 @@
 
 #define SOCK_PATH "server.sock"
 
-char* to_uppercase(unsigned char *array, int length) {
+unsigned char* to_uppercase(unsigned char *array, int length) {
     for (int i = 0; i < length; i++) {
-        array[i] = toupper((unsigned char)array[i]);
+        array[i] = toupper(array[i]);
     }
     return array;
 }

@@ -1,2 +1,2 @@
 gcc server.c -o server
-./server
+exec ./server
