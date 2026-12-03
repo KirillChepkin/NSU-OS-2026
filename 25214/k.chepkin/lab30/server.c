@@ -75,7 +75,7 @@ int main() {
             break;
         }
         size_t printed = fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
-        if (printed == 0) {
+        if (printed != (size_t)bytes_obtained) {
             perror("Fwrite failed");
             close(server_fd);
             close(client_fd);
