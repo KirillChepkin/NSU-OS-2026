@@ -63,7 +63,7 @@ int main() {
     }
     char buffer[100] = {0};
     ssize_t bytes_obtained = 0;
-    do {
+    while (1) {
         bytes_obtained = read(client_fd, buffer, sizeof(buffer));
         if (bytes_obtained == -1) {
             perror("Read failed");
@@ -71,14 +71,21 @@ int main() {
             close(client_fd);
             exit(1);
         }
+        else if (bytes_obtained == 0) {
+            break;
+        }
         size_t printed = fwrite(to_uppercase(buffer, bytes_obtained), 1, bytes_obtained, stdout);
         if (printed == 0) {
+            printf("bytes_obtained: {%zd}, printed: {%zu}, buffer: {%100s}\n",
+                bytes_obtained,
+                printed,
+                buffer);
             perror("Fwrite failed");
             close(server_fd);
             close(client_fd);
             exit(1);
         }
-    } while (bytes_obtained != 0);
+    }
     
 
 
